@@ -7,6 +7,7 @@ namespace DERON
         public static DeronMobileControls Instance { get; private set; }
         public Vector2 Move { get; private set; }
         public bool HasMoveInput { get; private set; }
+        public bool Sprint { get; private set; }
 
         bool forward, back, left, right, sprint;
         GUIStyle buttonStyle;
@@ -37,6 +38,7 @@ namespace DERON
             forward = GUI.RepeatButton(new Rect(x + size, y, size, size), "▲", buttonStyle);
             back = GUI.RepeatButton(new Rect(x + size, y + size, size, size), "▼", buttonStyle);
             sprint = GUI.RepeatButton(new Rect(x + size, y + size * 2, size, size * .7f), "RUN", buttonStyle);
+            Sprint = sprint;
 
             Move = new Vector2((right ? 1 : 0) - (left ? 1 : 0),
                                (forward ? 1 : 0) - (back ? 1 : 0));
@@ -51,14 +53,9 @@ namespace DERON
             if (GUI.Button(new Rect(actionX, Screen.height - size * 2.8f - pad, size * 1.25f, size), "JUMP", buttonStyle))
             {
                 DeronPlayerController player = FindFirstObjectByType<DeronPlayerController>();
-                if (player != null) SendMessageToPlayer(player, "Jump");
+                if (player != null) player.Jump();
             }
         }
 
-        void SendMessageToPlayer(DeronPlayerController player, string method)
-        {
-            // Jump is handled by the Space key in the starter controller.
-            // This hook is reserved for the full mobile input action map.
-        }
     }
 }
