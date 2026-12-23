@@ -39,14 +39,19 @@ namespace DERON
             else if (Time.time >= nextAttack)
             {
                 nextAttack = Time.time + attackCooldown;
-                Debug.Log("DERON enemy attacked the player. Connect player health in the next combat pass.");
+                DeronPlayerHealth health = target.GetComponent<DeronPlayerHealth>();
+                if (health != null) health.TakeDamage(attackDamage);
             }
         }
 
         public void TakeDamage(float amount)
         {
             health -= amount;
-            if (health <= 0) Destroy(gameObject);
+            if (health <= 0)
+            {
+                if (DeronMissionManager.Instance != null) DeronMissionManager.Instance.RegisterElimination();
+                Destroy(gameObject);
+            }
         }
     }
 }
