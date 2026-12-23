@@ -36,6 +36,7 @@ public static class DeronSceneBuilder
         CharacterController cc = player.AddComponent<CharacterController>();
         cc.height = 2f; cc.radius = .42f; cc.center = new Vector3(0,1,0);
         player.AddComponent<DeronPlayerController>();
+        player.AddComponent<DeronPlayerHealth>();
         GameObject pivot = new GameObject("CameraPivot");
         pivot.transform.SetParent(player.transform);
         pivot.transform.localPosition = new Vector3(0,1.55f,0);
@@ -52,6 +53,9 @@ public static class DeronSceneBuilder
 
         GameObject controls = new GameObject("DERON_MobileControls");
         controls.AddComponent<DeronMobileControls>();
+        GameObject systems = new GameObject("DERON_GameSystems");
+        systems.AddComponent<DeronMissionManager>();
+        systems.AddComponent<DeronHUD>();
 
         for (int i = 0; i < 8; i++)
         {
@@ -71,6 +75,13 @@ public static class DeronSceneBuilder
         sun.intensity = 1.2f;
         light.transform.rotation = Quaternion.Euler(50,-30,0);
         RenderSettings.ambientLight = new Color(.42f,.43f,.46f);
+
+        PlayerSettings.productName = "DERON";
+        PlayerSettings.companyName = "DERON Studio";
+        PlayerSettings.bundleVersion = "0.1.0";
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.deronstudio.openworld");
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
 
         string path = "Assets/DERON/Scenes/DERON_Prototype.unity";
         System.IO.Directory.CreateDirectory("Assets/DERON/Scenes");
