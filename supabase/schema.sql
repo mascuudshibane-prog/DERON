@@ -131,9 +131,7 @@ alter table public.watch_history enable row level security;
 alter table public.comments enable row level security;
 alter table public.notifications enable row level security;
 
-create policy "Profiles are readable by signed-in users" on public.profiles for select to authenticated using (true);
-create policy "Users update own profile" on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id and role = (select p.role from public.profiles p where p.id = (select auth.uid())));
-create policy "Admins manage profiles" on public.profiles for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "Users read own profile" on public.profiles for select to authenticated using ((select auth.uid()) = id);
 
 create policy "Public read published anime" on public.anime for select to anon, authenticated using (published = true or public.is_admin());
 create policy "Admins manage anime" on public.anime for all to authenticated using (public.is_admin()) with check (public.is_admin());
@@ -155,7 +153,7 @@ create policy "Admins create notifications" on public.notifications for insert t
 
 grant usage on schema public to anon, authenticated;
 grant select on public.anime, public.seasons, public.episodes, public.comments to anon, authenticated;
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
 grant select, insert, update, delete on public.watchlist, public.watch_history to authenticated;
 grant insert, delete on public.comments to authenticated;
 grant select, update on public.notifications to authenticated;
