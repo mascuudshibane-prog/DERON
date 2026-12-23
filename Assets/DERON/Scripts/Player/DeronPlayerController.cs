@@ -39,8 +39,7 @@ namespace DERON
                 Move(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")));
             }
 
-            if (Input.GetKeyDown(KeyCode.Space) && controller.isGrounded)
-                verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            if (Input.GetKeyDown(KeyCode.Space) && controller.isGrounded) Jump();
 
             if (controller.isGrounded && verticalVelocity.y < 0)
                 verticalVelocity.y = -2f;
@@ -61,10 +60,17 @@ namespace DERON
             }
         }
 
+        public void Jump()
+        {
+            if (controller.isGrounded)
+                verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+        }
+
         void Move(Vector2 input)
         {
             input = Vector2.ClampMagnitude(input, 1f);
-            float speed = Input.GetKey(KeyCode.LeftShift) ? sprintSpeed : moveSpeed;
+            bool touchSprint = DeronMobileControls.Instance != null && DeronMobileControls.Instance.Sprint;
+            float speed = (Input.GetKey(KeyCode.LeftShift) || touchSprint) ? sprintSpeed : moveSpeed;
             Vector3 direction = transform.right * input.x + transform.forward * input.y;
             controller.Move(direction * speed * Time.deltaTime);
         }
