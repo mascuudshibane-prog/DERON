@@ -50,8 +50,18 @@ function header(title,sub){return '<div class="welcome"><div><h1>'+title+'</h1><
 async function renderHome(){
  const {data:myPoints}=await supabase.from("student_points").select("points").eq("student_id",user.id);
  const total=(myPoints||[]).reduce((a,x)=>a+x.points,0);
- $("#view").innerHTML=header("Salaan, "+esc(profile.full_name.split(" ")[0]),"Ku soo dhawoow DERON School.")+'<div class="grid-stats"><div class="stat"><small>Wadarta dhibcaha</small><b>'+total+'</b></div><div class="stat"><small>Maaddooyinka</small><b>'+subjects.length+'</b></div><div class="stat"><small>Doorkaaga</small><b style="font-size:17px">'+esc(profile.role)+'</b></div></div>'+(isStaff()?'<div class="panel"><h2>Qoraal cusub</h2><textarea id="post-body" rows="3" placeholder="La wadaag ardayda cashar ama ogeysiis..." style="width:100%;border:1px solid var(--line);border-radius:13px;padding:13px;resize:vertical"></textarea><div class="row between" style="margin-top:12px"><label class="file-label">＋ Sawir ku dar<input type="file" id="post-image" accept="image/*"></label><button class="btn" id="publish">Daabac</button></div></div>':'')+'<div class="section-title"><h2>Qoraallada macallimiinta</h2><span class="muted small">Live feed</span></div><div id="feed"></div>';
- $("#publish")?.addEventListener("click",publishPost);renderFeed();
+ let studentOptions=[];
+ if(isStaff()){const {data}=await supabase.from("profiles").select("id,full_name").eq("role","student").eq("is_active",true).order("full_name");studentOptions=data||[]}
+ const awardPanel=isStaff()?'<div class="panel"><h2>Dhibco sii arday</h2><div class="field"><label>Ardayga</label><select id="award-student"><option value="">Dooro arday</option>'+studentOptions.map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+'</option>').join("")+'</select></div><div class="field"><label>Maaddada</label><select id="award-subject">'+subjects.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("")+'</select></div><div class="field"><label>Dhibcaha</label><input id="award-points" type="number" min="1" max="10000" value="5"></div><div class="field"><label>Sababta (ikhtiyaari)</label><input id="award-note" placeholder="Tusaale: shaqo-guri fiican"></div><button class="btn" id="award-submit">Sii dhibcaha</button></div>':'';
+ $("#view").innerHTML=header("Salaan, "+esc(profile.full_name.split(" ")[0]),"Ku soo dhawoow DERON School.")+'<div class="grid-stats"><div class="stat"><small>Wadarta dhibcaha</small><b>'+total+'</b></div><div class="stat"><small>Maaddooyinka</small><b>'+subjects.length+'</b></div><div class="stat"><small>Doorkaaga</small><b style="font-size:17px">'+esc(profile.role)+'</b></div></div>'+(isStaff()?'<div class="panel"><h2>Qoraal cusub</h2><textarea id="post-body" rows="3" placeholder="La wadaag ardayda cashar ama ogeysiis..." style="width:100%;border:1px solid var(--line);border-radius:13px;padding:13px;resize:vertical"></textarea><div class="row between" style="margin-top:12px"><label class="file-label">＋ Sawir ku dar<input type="file" id="post-image" accept="image/*"></label><button class="btn" id="publish">Daabac</button></div></div>':'')+awardPanel+'<div class="section-title"><h2>Qoraallada macallimiinta</h2><span class="muted small">Live feed</span></div><div id="feed"></div>';
+ $("#publish")?.addEventListener("click",publishPost);$("#award-submit")?.addEventListener("click",awardPoints);renderFeed();
+}
+async function awardPoints(){
+ const student_id=$("#award-student").value,subject_id=$("#award-subject").value,points=Number($("#award-points").value),note=$("#award-note").value.trim();
+ if(!student_id||!subject_id||!Number.isInteger(points)||points<1||points>10000){toast("Hubi ardayga, maaddada iyo dhibcaha.");return}
+ const {error}=await supabase.from("student_points").insert({student_id,subject_id,points,note});
+ if(error){toast(error.message);return}
+ toast("Dhibcaha ardayga waa la diiwaangeliyay.");$("#award-note").value="";$("#award-points").value="5";
 }
 function renderFeed(){
  $("#feed").innerHTML=posts.length?posts.map(p=>{const author=p.profiles||{};const liked=(p.post_likes||[]).some(x=>x.user_id===user.id);return '<article class="post"><div class="post-head">'+avatar(author.avatar_url,author.full_name)+'<div><div class="post-name">'+esc(author.full_name||"Macallin")+(author.role==="teacher"&&author.is_verified?' <span class="verified">✓</span>':'')+'</div><time>'+date(p.created_at)+'</time></div></div><div class="post-body">'+esc(p.body)+'</div>'+(p.image_url?'<img class="post-img" src="'+esc(p.image_url)+'" alt="Sawirka qoraalka">':'')+'<div class="post-actions"><button class="'+(liked?"liked":"")+'" data-like="'+p.id+'">'+(liked?"♥":"♡")+' '+(p.post_likes||[]).length+' Like</button></div></article>'}).join(""):'<div class="panel empty">Weli qoraal lama daabicin.</div>';
@@ -73,8 +83,8 @@ async function renderLeaderboard(){
  $("#rank-subject").onchange=loadLeaderboard;loadLeaderboard();
 }
 async function loadLeaderboard(){
- const id=$("#rank-subject").value;const {data,error}=await supabase.from("student_leaderboard").select("*").eq("subject_id",id).order("total_points",{ascending:false}).limit(100);
- $("#rank-list").innerHTML=error?'<p class="muted">'+esc(error.message)+'</p>':(data||[]).map((r,i)=>'<div class="row between" style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><div class="rank">'+(i+1)+'</div>'+avatar(r.avatar_url,r.full_name)+'<b>'+esc(r.full_name)+'</b></div><b>'+r.total_points+' pts</b></div>').join("")||'<div class="empty">Weli dhibco ma jiraan.</div>';
+ const id=$("#rank-subject").value;const {data,error}=await supabase.rpc("get_student_leaderboard");
+ $("#rank-list").innerHTML=error?'<p class="muted">'+esc(error.message)+'</p>':(data||[]).filter(r=>r.subject_id===id).sort((a,b)=>b.total_points-a.total_points).slice(0,100).map((r,i)=>'<div class="row between" style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><div class="rank">'+(i+1)+'</div>'+avatar(r.avatar_url,r.full_name)+'<b>'+esc(r.full_name)+'</b></div><b>'+r.total_points+' pts</b></div>').join("")||'<div class="empty">Weli dhibco ma jiraan.</div>';
 }
 async function renderHistory(){
  const {data,error}=await supabase.from("student_points").select("*,subjects(name),profiles!student_points_teacher_id_fkey(full_name)").eq("student_id",user.id).order("created_at",{ascending:false}).limit(100);
@@ -109,7 +119,7 @@ async function createAccount(){
  const result=await res.json();if(!res.ok){toast(result.error||"Account lama abuurin.");return}
  $("#created-result").innerHTML='<div class="notice"><b>Account waa la sameeyay. Password-kan hal mar ayuu muuqanayaa.</b><br>Magac: '+esc(result.user.full_name)+'<br>Telefoon: '+esc(result.user.phone)+'<br>Password: <b>'+esc(result.temporary_password)+'</b><br><button class="btn secondary" id="copy-pass" style="margin-top:10px">Copy password</button></div>';
  $("#copy-pass").onclick=()=>navigator.clipboard.writeText(result.temporary_password).then(()=>toast("Password waa la koobiyeeyay."));
- toast("Account waa la sameeyay.");renderAdmin();
+ toast("Account waa la sameeyay.");
 }
 async function manageAccount(action,user_id){
  if(!confirm(action==="delete"?"Ma hubtaa inaad tirtirayso account-kan?":"Ma hubtaa inaad beddelayso xaaladda account-kan?"))return;
