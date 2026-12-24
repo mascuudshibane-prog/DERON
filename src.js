@@ -83,8 +83,8 @@ async function renderLeaderboard(){
  $("#rank-subject").onchange=loadLeaderboard;loadLeaderboard();
 }
 async function loadLeaderboard(){
- const id=$("#rank-subject").value;const {data,error}=await supabase.rpc("get_student_leaderboard");
- $("#rank-list").innerHTML=error?'<p class="muted">'+esc(error.message)+'</p>':(data||[]).filter(r=>r.subject_id===id).sort((a,b)=>b.total_points-a.total_points).slice(0,100).map((r,i)=>'<div class="row between" style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><div class="rank">'+(i+1)+'</div>'+avatar(r.avatar_url,r.full_name)+'<b>'+esc(r.full_name)+'</b></div><b>'+r.total_points+' pts</b></div>').join("")||'<div class="empty">Weli dhibco ma jiraan.</div>';
+ const id=$("#rank-subject").value;const {data,error}=await supabase.from("student_leaderboard").select("*").eq("subject_id",id).order("total_points",{ascending:false}).limit(100);
+ $("#rank-list").innerHTML=error?'<p class="muted">'+esc(error.message)+'</p>':(data||[]).map((r,i)=>'<div class="row between" style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><div class="rank">'+(i+1)+'</div>'+avatar(r.avatar_url,r.full_name)+'<b>'+esc(r.full_name)+'</b></div><b>'+r.total_points+' pts</b></div>').join("")||'<div class="empty">Weli dhibco ma jiraan.</div>';
 }
 async function renderHistory(){
  const {data,error}=await supabase.from("student_points").select("*,subjects(name),profiles!student_points_teacher_id_fkey(full_name)").eq("student_id",user.id).order("created_at",{ascending:false}).limit(100);
