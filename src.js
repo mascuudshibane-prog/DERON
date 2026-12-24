@@ -18,8 +18,25 @@ async function boot(){
  supabase.auth.onAuthStateChange(async(_e,s)=>{if(s){user=s.user;await loadProfile()}else{user=null;profile=null;showAuth()}});
 }
 function showAuth(){
- $("#root").innerHTML='<div class="auth-wrap"><div class="auth"><div class="brand"><div class="brand-mark">D</div> DERON</div><h1>Ku soo dhawoow</h1><p class="muted">Bulshada waxbarashadaada.</p><form id="login-form"><div class="field"><label>Telefoonka</label><input id="phone" placeholder="+252..." autocomplete="tel" required></div><div class="field"><label>Password</label><input id="password" type="password" placeholder="Geli password-kaaga" required></div><button class="btn wide">Gal DERON</button></form><p class="muted small" style="margin-top:18px">Account-ka waxaa kuu sameeya maamulka dugsiga. Haddii aadan haysan xogta gelitaanka, la xiriir Admin-ka.</p><p id="auth-error" class="small" style="color:#c03939"></p></div></div>';
- $("#login-form").onsubmit=async e=>{e.preventDefault();const phone=$("#phone").value.trim(),password=$("#password").value;const {error}=await supabase.auth.signInWithPassword({phone,password});if(error){const message=error.message||"Gelitaanka wuu fashilmay.";$("#auth-error").textContent=message.toLowerCase().includes("phone logins are disabled")?"Phone Authentication weli kama furna Supabase. Admin-ku ha furo Auth > Providers > Phone.":message.toLowerCase().includes("invalid login credentials")?"Telefoonka ama password-ku waa khaldan yahay, ama account-kan weli lama abuurin. La xiriir Admin-ka.":message;}};
+ $(" #root".trim()).innerHTML='<div class="auth-wrap"><section class="auth auth-premium"><div class="auth-brand"><img src="/icon.svg" alt="DERON logo"><div><div class="auth-brand-name">DERON</div><div class="auth-tagline">SCHOOL • LEARN • GROW</div></div></div><div class="auth-heading"><h1>Ku soo dhawoow</h1><p>Gal akoonkaaga DERON</p></div><form id="login-form"><div class="field auth-field"><label for="phone">Telefoonka</label><div class="input-shell"><span class="input-icon">☎</span><input id="phone" type="tel" placeholder="+252..." autocomplete="tel" required></div></div><div class="field auth-field"><label for="password">Password</label><div class="input-shell"><span class="input-icon">▣</span><input id="password" type="password" placeholder="Geli password-kaaga" autocomplete="current-password" required><button type="button" class="password-toggle" id="toggle-password" aria-label="Muuji password">◉</button></div></div><button class="btn wide auth-submit" id="login-submit" type="submit"><span>Gal DERON</span><span aria-hidden="true">→</span></button></form><div class="auth-help"><span>Account ma lihid?</span> La xiriir maamulka dugsiga.</div><p id="auth-error" class="auth-error small" role="alert" aria-live="polite"></p><div class="auth-security"><span class="security-check">✓</span><span>Gelitaan ammaan ah</span><span class="security-dot">•</span><span>DERON School</span></div></section></div>';
+ $("#login-form").onsubmit=async e=>{
+  e.preventDefault();
+  const phone=$("#phone").value.trim(),password=$("#password").value;
+  const submit=$("#login-submit"),errorBox=$("#auth-error");
+  submit.disabled=true;submit.innerHTML='<span>Waa la hubinayaa...</span>';
+  errorBox.textContent="";
+  const {error}=await supabase.auth.signInWithPassword({phone,password});
+  submit.disabled=false;submit.innerHTML='<span>Gal DERON</span><span aria-hidden="true">→</span>';
+  if(error){
+   const message=(error.message||"Gelitaanka wuu fashilmay.").toLowerCase();
+   errorBox.textContent=message.includes("phone logins are disabled")?"Phone Authentication kama furna Supabase. Admin-ku ha furo Auth > Providers > Phone.":message.includes("invalid login credentials")?"Telefoonka ama password-ku waa khaldan yahay. Hubi xogtaada ama la xiriir Admin-ka.":error.message;
+  }
+ };
+ $("#toggle-password").onclick=()=>{
+  const field=$("#password"),show=field.type==="password";
+  field.type=show?"text":"password";
+  $("#toggle-password").setAttribute("aria-label",show?"Qari password":"Muuji password");
+ };
 }
 async function loadProfile(){
  const {data,error}=await supabase.from("profiles").select("*").eq("id",user.id).single();
