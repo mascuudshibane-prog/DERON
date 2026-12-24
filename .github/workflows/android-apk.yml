@@ -15,7 +15,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -27,6 +26,8 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Generate DERON launcher icons
+        run: node scripts/generate-android-icons.mjs
       - name: Sync Android
         run: npx cap sync android
       - name: Build debug APK
