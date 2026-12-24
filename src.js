@@ -25,11 +25,16 @@ function showAuth(){
   const submit=$("#login-submit"),errorBox=$("#auth-error");
   submit.disabled=true;submit.innerHTML='<span>Waa la hubinayaa...</span>';
   errorBox.textContent="";
-  const {error}=await supabase.auth.signInWithPassword({phone,password});
+  // SMS-free phone-style login: map the phone number to a private synthetic email.
+  // Supabase Email/Password provider must be enabled and email confirmation disabled
+  // for admin-created accounts using this convention.
+  const digits=phone.replace(/\\D/g,"");
+  const loginEmail=digits+"@login.deron.app";
+  const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password});
   submit.disabled=false;submit.innerHTML='<span>Gal DERON</span><span aria-hidden="true">→</span>';
   if(error){
    const message=(error.message||"Gelitaanka wuu fashilmay.").toLowerCase();
-   errorBox.textContent=message.includes("phone logins are disabled")?"Phone Authentication kama furna Supabase. Admin-ku ha furo Auth > Providers > Phone.":message.includes("invalid login credentials")?"Telefoonka ama password-ku waa khaldan yahay. Hubi xogtaada ama la xiriir Admin-ka.":error.message;
+   errorBox.textContent=message.includes("invalid login credentials")?"Telefoonka ama password-ku waa khaldan yahay, ama account-ka weli lama abuurin. La xiriir Admin-ka.":message.includes("email not confirmed")?"Admin-ku waa inuu xaqiijiyaa account-ka gudaha Supabase Auth.":error.message;
   }
  };
  $("#toggle-password").onclick=()=>{
