@@ -1,6 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
-const SUPABASE_URL="https://wkewwrnpislskxzkzyfx.supabase.co";
-const SUPABASE_KEY="sb_publishable_6B8Fw6ohFeUbxmqM1_sbpw_kI5KCHOY";
+// Vite exposes only VITE_ variables to the browser. These are public project settings,
+// never place a Supabase service-role/secret key here.
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://wkewwrnpislskxzkzyfx.supabase.co";
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_6B8Fw6ohFeUbxmqM1_sbpw_kI5KCHOY";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -17,7 +19,7 @@ async function boot(){
 }
 function showAuth(){
  $("#root").innerHTML='<div class="auth-wrap"><div class="auth"><div class="brand"><div class="brand-mark">D</div> DERON</div><h1>Ku soo dhawoow</h1><p class="muted">Bulshada waxbarashadaada.</p><form id="login-form"><div class="field"><label>Telefoonka</label><input id="phone" placeholder="+252..." autocomplete="tel" required></div><div class="field"><label>Password</label><input id="password" type="password" placeholder="Geli password-kaaga" required></div><button class="btn wide">Gal DERON</button></form><p class="muted small" style="margin-top:18px">Account-ka waxaa kuu sameeya maamulka dugsiga. Haddii aadan haysan xogta gelitaanka, la xiriir Admin-ka.</p><p id="auth-error" class="small" style="color:#c03939"></p></div></div>';
- $("#login-form").onsubmit=async e=>{e.preventDefault();const phone=$("#phone").value.trim(),password=$("#password").value;const {error}=await supabase.auth.signInWithPassword({phone,password});if(error)$("#auth-error").textContent=error.message;};
+ $("#login-form").onsubmit=async e=>{e.preventDefault();const phone=$("#phone").value.trim(),password=$("#password").value;const {error}=await supabase.auth.signInWithPassword({phone,password});if(error){const message=error.message||"Gelitaanka wuu fashilmay.";$("#auth-error").textContent=message.toLowerCase().includes("phone logins are disabled")?"Phone Authentication weli kama furna Supabase. Admin-ku ha furo Auth > Providers > Phone.":message.toLowerCase().includes("invalid login credentials")?"Telefoonka ama password-ku waa khaldan yahay, ama account-kan weli lama abuurin. La xiriir Admin-ka.":message;}};
 }
 async function loadProfile(){
  const {data,error}=await supabase.from("profiles").select("*").eq("id",user.id).single();
