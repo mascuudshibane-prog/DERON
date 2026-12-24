@@ -28,7 +28,7 @@ function showAuth(){
   // SMS-free phone-style login: map the phone number to a private synthetic email.
   // Supabase Email/Password provider must be enabled and email confirmation disabled
   // for admin-created accounts using this convention.
-  const digits=phone.replace(/\\D/g,"");
+  const digits=phone.replace(/\D/g,"");
   const loginEmail=digits+"@login.deron.app";
   const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password});
   submit.disabled=false;submit.innerHTML='<span>Gal DERON</span><span aria-hidden="true">→</span>';
