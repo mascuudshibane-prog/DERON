@@ -1,0 +1,8 @@
+{
+  "appId": "com.deron.school",
+  "appName": "DERON",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
