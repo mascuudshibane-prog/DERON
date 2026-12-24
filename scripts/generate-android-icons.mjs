@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
-const source = "icon.svg";
+const source = "public/icon.svg";
 const targets = [
   ["mipmap-mdpi",48],["mipmap-hdpi",72],["mipmap-xhdpi",96],
   ["mipmap-xxhdpi",144],["mipmap-xxxhdpi",192]
