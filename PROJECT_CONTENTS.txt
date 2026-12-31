@@ -1,0 +1,8 @@
+DERON Android project starter
+Brand: DERON
+Package: com.deron.app
+UI: Jetpack Compose, dark cyan/violet theme
+Screens: Home, Explore, Chats, Profile
+API: placeholder interface only, no live keys included
+Build: GitHub Actions workflow included
+Status: starter foundation, not a production-complete social app
